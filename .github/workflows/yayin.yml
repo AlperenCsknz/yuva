@@ -1,0 +1,37 @@
+# main'e her gönderimde: test, derleme, GitHub Pages. package.json sürümü yeniyse Releases kaydı da açılır.
+name: Yayınla
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: yayin
+  cancel-in-progress: false
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Sürüm kaydı
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          S=$(node -p "require('./package.json').version")
+          gh release view "v$S" >/dev/null 2>&1 && exit 0
+          node -p "require('./surumler.json').find(s => s.surum === '$S').notlar.map(n => '- ' + n).join('\n')" > notlar.md
+          gh release create "v$S" --target "$GITHUB_SHA" --title "Yuva $S" --notes-file notlar.md
