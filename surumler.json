@@ -1,5 +1,14 @@
 [
   {
+    "surum": "1.1.0",
+    "tarih": "2026-12-24",
+    "notlar": [
+      "Alt menü buzlu cam görünümüne geçti",
+      "Kaydırırken menü yazıları parmağını izleyerek yumuşakça kaybolup geri geliyor",
+      "Menü ikonları dokununca hareket ediyor"
+    ]
+  },
+  {
     "surum": "1.0.0",
     "tarih": "2026-12-24",
     "notlar": [

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
 import { Brush, CalendarDays, House, Menu, Package, Settings, ShoppingBasket, Soup, WifiOff, X } from 'lucide-react';
 import { sb } from './lib/supabase.js';
 import { VeriSaglayici, useVeri } from './lib/veri.jsx';
@@ -39,15 +39,35 @@ function YeniSurum() {
   return <AnimatePresence>{goster && <Cekmece key="s" baslik={`Yuva ${s.surum} yüklendi`} kapat={() => setGoster(false)}><ul className="yenilikler">{s.notlar.map((n) => <li key={n}>{n}</li>)}</ul><button type="button" className="dugme ana" onClick={() => setGoster(false)}>Eve dön</button></Cekmece>}</AnimatePresence>;
 }
 
+const Baglanti = ({ k, ad, Ikon, kimlik, sayfa }) => <a href={`#${k}`} aria-current={sayfa === k ? 'page' : undefined}>{sayfa === k && <motion.span layoutId={kimlik} className="nav-zemin" transition={yay} />}<motion.span className="ikon" initial={false} animate={sayfa === k ? CANLI[k] : { y: 0, rotate: 0, scale: 1, rotateX: 0 }} transition={{ duration: 0.55 }}><Ikon size={21} strokeWidth={1.75} /></motion.span><span>{ad}</span></a>;
+
+/** Alt çubuğun inceliği: 0 açık, 1 ince. Parmağın kaydırdığı mesafeyi izler, bırakınca yakın uca yaylanır. */
+function useAltCubuk(menu) {
+  const hedef = useMotionValue(0);
+  const incelik = useSpring(hedef, { stiffness: 210, damping: 30, mass: 0.7, restDelta: 0.001 });
+  const { scrollY } = useScroll();
+  const onceki = useRef(0), dur = useRef();
+  useMotionValueEvent(scrollY, 'change', (ham) => {
+    // iPhone'da sayfa uçlarında esner; o geri sekme kaydırma sayılmasın.
+    const y = Math.min(Math.max(ham, 0), Math.max(0, document.documentElement.scrollHeight - innerHeight));
+    const fark = y - onceki.current;
+    onceki.current = y;
+    clearTimeout(dur.current);
+    if (menu) return;
+    hedef.set(y < 24 ? 0 : Math.min(1, Math.max(0, hedef.get() + fark / 130)));
+    dur.current = setTimeout(() => hedef.set(Math.round(hedef.get())), 140);
+  });
+  useEffect(() => { if (menu) { clearTimeout(dur.current); hedef.set(0); } }, [menu]);
+  useEffect(() => () => clearTimeout(dur.current), []);
+  return incelik;
+}
+
 function Kabuk() {
   const { ben, ev, durum, uyeler } = useVeri();
   const [sayfa, setSayfa] = useState(hashtaki);
   const [menu, setMenu] = useState(false);
   const [kopukGoster, setKopukGoster] = useState(false);
-  const [ince, setInce] = useState(false);
-  const { scrollY } = useScroll();
-  // Okurken alt çubuk incelir, yukarı dönünce açılır.
-  useMotionValueEvent(scrollY, 'change', (y) => { const f = y - (scrollY.getPrevious() ?? 0); if (Math.abs(f) > 4) setInce(f > 0 && y > 60); });
+  const incelik = useAltCubuk(menu);
   const yon = useRef(1), sirasi = useRef(0);
   const sira = SAYFALAR.findIndex(([k]) => k === sayfa);
   if (sira !== sirasi.current) { yon.current = sira > sirasi.current ? 1 : -1; sirasi.current = sira; }
@@ -60,24 +80,23 @@ function Kabuk() {
   useEffect(() => { if (!menu) return; const f = (e) => e.key === 'Escape' && setMenu(false); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [menu]);
   const Sayfa = SAYFALAR.find(([k]) => k === sayfa)[3];
   const altta = SAYFALAR.slice(4).some(([k]) => k === sayfa);
-  const Baglanti = ({ k, ad, Ikon, kimlik }) => <a href={`#${k}`} aria-current={sayfa === k ? 'page' : undefined}>{sayfa === k && <motion.span layoutId={kimlik} className="nav-zemin" transition={yay} />}<motion.span className="ikon" initial={false} animate={sayfa === k ? CANLI[k] : { y: 0, rotate: 0, scale: 1, rotateX: 0 }} transition={{ duration: 0.55 }}><Ikon size={21} strokeWidth={1.75} /></motion.span><span>{ad}</span></a>;
   return (
     <div className="kabuk">
       <aside className="yan">
         <a className="marka" href="#ana"><Logo /><span>Yuva</span></a>
-        <nav aria-label="Bölümler">{SAYFALAR.map(([k, ad, Ikon]) => <Baglanti key={k} k={k} ad={ad} Ikon={Ikon} kimlik="yan" />)}</nav>
+        <nav aria-label="Bölümler">{SAYFALAR.map(([k, ad, Ikon]) => <Baglanti sayfa={sayfa} key={k} k={k} ad={ad} Ikon={Ikon} kimlik="yan" />)}</nav>
         <div className="yan-alt"><span className="yan-uyeler">{uyeler.map((u) => <Avatar key={u.user_id} uye={u} boy={30} />)}</span><p>{ev.name}<small>{ben.ad} olarak buradasın</small></p></div>
       </aside>
       <main className="icerik">
         {kopukGoster && <p className="kopuk" role="status"><WifiOff size={17} />Bağlantı yok. Son bilinen hâli görüyorsun, değişiklikler kaydedilmez.</p>}
         <motion.div key={sayfa} initial={ilk.current ? false : { opacity: 0, x: 44 * yon.current }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 360, damping: 34 }}><Sayfa git={git} /></motion.div>
       </main>
-      {menu && <button type="button" className="menu-perde" aria-label="Menüyü kapat" onClick={() => setMenu(false)} />}
-      <motion.nav layout className={ince && !menu ? 'alt-cubuk ince' : 'alt-cubuk'} aria-label="Bölümler" transition={yay} style={{ borderRadius: 26 }}>
-        <AnimatePresence initial={false}>{menu && <motion.div key="m" className="alt-menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
-          {SAYFALAR.slice(4).map(([k, ad, Ikon]) => <Baglanti key={k} k={k} ad={ad} Ikon={Ikon} kimlik="menu" />)}</motion.div>}</AnimatePresence>
-        <motion.div layout="position" className="alt-sira">{SAYFALAR.slice(0, 4).map(([k, ad, Ikon]) => <Baglanti key={k} k={k} ad={ad} Ikon={Ikon} kimlik="alt" />)}
-          <button type="button" aria-expanded={menu} className={altta && !menu ? 'secili' : ''} onClick={() => setMenu(!menu)}>{altta && !menu && <motion.span layoutId="alt" className="nav-zemin" transition={yay} />}{menu ? <X size={21} /> : <Menu size={21} strokeWidth={1.75} />}<span>Menü</span></button></motion.div>
+      <AnimatePresence>{menu && <motion.button key="p" type="button" className="menu-perde" aria-label="Menüyü kapat" onClick={() => setMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }} />}</AnimatePresence>
+      <motion.nav layoutRoot className="alt-cubuk" aria-label="Bölümler" style={{ '--k': incelik }}>
+        <AnimatePresence initial={false}>{menu && <motion.div key="m" className="alt-menu" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 34, opacity: { duration: 0.2 } }}>
+          {SAYFALAR.slice(4).map(([k, ad, Ikon]) => <Baglanti sayfa={sayfa} key={k} k={k} ad={ad} Ikon={Ikon} kimlik="menu" />)}</motion.div>}</AnimatePresence>
+        <div className="alt-sira">{SAYFALAR.slice(0, 4).map(([k, ad, Ikon]) => <Baglanti sayfa={sayfa} key={k} k={k} ad={ad} Ikon={Ikon} kimlik="alt" />)}
+          <button type="button" aria-expanded={menu} className={altta && !menu ? 'secili' : ''} onClick={() => setMenu(!menu)}>{altta && !menu && <motion.span layoutId="alt" className="nav-zemin" transition={yay} />}{menu ? <X size={21} /> : <Menu size={21} strokeWidth={1.75} />}<span>Menü</span></button></div>
       </motion.nav>
       <YeniSurum />
     </div>
