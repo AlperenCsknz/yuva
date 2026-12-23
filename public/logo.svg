@@ -1,0 +1,30 @@
+<svg viewBox="4 4 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="4" y="4" width="120" height="120" rx="15" fill="#2B2D2D"/>
+<path d="M38 29H90V124H38V29Z" fill="#409B46"/>
+<circle cx="79.5" cy="89.5" r="4.5" fill="#C9BF53"/>
+<circle cx="79.5" cy="89.5" r="3.5" fill="white"/>
+<rect x="68" y="59" width="17" height="17" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="68" y="36" width="17" height="17" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="44" y="36" width="17" height="17" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="44" y="59" width="17" height="17" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="44" y="55" width="41" height="1" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="44" y="79" width="41" height="1" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="44" y="101" width="41" height="1" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="64" y="36" width="1" height="19" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="64" y="56" width="1" height="23" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="64" y="80" width="1" height="21" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="64" y="102" width="1" height="22" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="44" y="82" width="17" height="17" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="44" y="105" width="17" height="17" fill="#2C612F" fill-opacity="0.43"/>
+<rect x="68" y="105" width="17" height="17" fill="#2C612F" fill-opacity="0.43"/>
+<path d="M69 37H75C79.9706 37 84 41.0294 84 46V52H76.5C72.3579 52 69 48.6421 69 44.5V37Z" fill="#00FF11"/>
+<path d="M45 46C45 41.0294 49.0294 37 54 37H60V44.5C60 48.6421 56.6421 52 52.5 52H45V46Z" fill="#00FF11"/>
+<path d="M45 60H52.5C56.6421 60 60 63.3579 60 67.5V75H54C49.0294 75 45 70.9706 45 66V60Z" fill="#00FF11"/>
+<path d="M45 92C45 87.0294 49.0294 83 54 83H60V90.5C60 94.6421 56.6421 98 52.5 98H45V92Z" fill="#00FF11"/>
+<path d="M45 106H52.5C56.6421 106 60 109.358 60 113.5V121H54C49.0294 121 45 116.971 45 112V106Z" fill="#00FF11"/>
+<path d="M69 113.5C69 109.358 72.3579 106 76.5 106H84V112C84 116.971 79.9706 121 75 121H69V113.5Z" fill="#00FF11"/>
+<path d="M69 67.5C69 63.3579 72.3579 60 76.5 60H84V66C84 70.9706 79.9706 75 75 75H69V67.5Z" fill="#00FF11"/>
+<line x1="38" y1="28.5" x2="90" y2="28.5" stroke="#275E2B"/>
+<line x1="37.5" y1="124" x2="37.5" y2="28" stroke="#275E2B"/>
+<line x1="90.5" y1="124" x2="90.5" y2="28" stroke="#275E2B"/>
+</svg>

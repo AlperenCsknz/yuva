@@ -15,9 +15,9 @@ export default defineConfig({
         name: 'Yuva', short_name: 'Yuva', description: 'Evin düzeni, birlikte daha kolay.', lang: 'tr',
         display: 'standalone', start_url: './', scope: './', background_color: '#F2F6F3', theme_color: '#F2F6F3',
         icons: [
-          { src: 'ikon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'ikon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'ikon-maske.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'logo-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'logo-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'logo-maske.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),
