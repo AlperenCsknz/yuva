@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,mp3,png,svg}'], globIgnores: ['**/*{vietnamese,cyrillic}*'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,mp3,png,svg,webp}'], globIgnores: ['**/*{vietnamese,cyrillic}*'] },
       manifest: {
         name: 'Yuva', short_name: 'Yuva', description: 'Evin düzeni, birlikte daha kolay.', lang: 'tr',
         display: 'standalone', start_url: './', scope: './', background_color: '#F2F6F3', theme_color: '#F2F6F3',
