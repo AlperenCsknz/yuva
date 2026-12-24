@@ -2,14 +2,22 @@ export const KATEGORILER = { gida: 'Gıda', temizlik: 'Temizlik ve sarf', diger:
 export const BIRIMLER = ['adet', 'gr', 'kg', 'ml', 'litre', 'paket', 'demet', 'dilim', 'diş', 'yemek kaşığı', 'tatlı kaşığı', 'su bardağı'];
 export const STOK_DURUM = { yeterli: 'Yeterli', azaliyor: 'Azalıyor', tukendi: 'Tükendi' };
 
-const TEMIZLIK = ['deterjan', 'yumuşatıcı', 'temizleyici', 'çamaşır suyu', 'sünger', 'çöp poşeti', 'tuvalet kağıdı', 'mendil', 'kağıt havlu', 'bez', 'sabun', 'tablet', 'kireç'];
-const DIGER = ['pil', 'ampul', 'peçete', 'şampuan', 'diş macunu', 'diş fırçası', 'mama', 'kum', 'krem', 'tıraş', 'deodorant'];
+// Sıra önemli: önce ev ürünü gibi görünen yiyecekler, sonra kişisel bakım, sonra temizlik. Hiçbirine uymayan gıdadır.
+const YIYECEK = ['krem peynir', 'krem şanti', 'krem çikolata', 'krem karamel', 'kedi dili', 'pamuk şeker', 'kağıt helva', 'çikolata', 'poşet çay'];
+const DIGER = ['kedi', 'köpek', 'balık yemi', 'kuş yemi', 'mama', 'kum', 'tasma',
+  'şampuan', 'duş', 'saç', 'jel', 'kolonya', 'parfüm', 'deodorant', 'roll', 'losyon', 'krem', 'nemlendirici', 'tonik', 'maske', 'makyaj', 'ruj', 'rimel', 'maskara', 'fondöten', 'oje', 'aseton',
+  'diş macunu', 'diş fırçası', 'diş ipi', 'ağız bakım', 'gargara', 'tıraş', 'traş', 'jilet', 'ağda', 'epilasyon', 'tarak', 'toka', 'cımbız', 'törpü', 'tırnak', 'ped', 'tampon', 'bebek bezi', 'pamuk', 'kulak çubuğu', 'lif', 'banyo köpüğü',
+  'vitamin', 'ilaç', 'ağrı kesici', 'yara bandı', 'termometre', 'pil', 'batarya', 'ampul', 'priz', 'kablo', 'şarj', 'peçete', 'mum', 'kibrit', 'çakmak', 'bant', 'yapıştırıcı', 'kalem', 'defter', 'makas', 'saksı', 'gübre'];
+const TEMIZLIK = ['deterjan', 'yumuşatıcı', 'temizleyici', 'temizlik', 'çamaşır', 'bulaşık', 'sünger', 'poşet', 'tuvalet', 'mendil', 'havlu', 'bez', 'sabun', 'tablet', 'kireç', 'tuz ruhu', 'yağ çözücü', 'leke çıkarıcı', 'parlatıcı', 'cam sil', 'lavabo açıcı',
+  'dezenfektan', 'arap sabunu', 'vileda', 'mop', 'paspas', 'süpürge', 'faraş', 'fırça', 'eldiven', 'folyo', 'streç', 'yağlı kağıt', 'pişirme kağıdı', 'oda kokusu', 'sprey', 'böcek ilacı', 'sinek', 'naftalin'];
 
 export const sade = (s) => s.toLocaleLowerCase('tr').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u').trim().replace(/\s+/g, ' ');
 const kelimeler = (s) => sade(s).split(' ');
-// Tek kelimelik ipuçları kelime başında aranır: "pil" pilavı yakalamasın.
-const iceriyor = (ad, liste) => liste.some((k) => k.includes(' ') ? ad.includes(k) : ad.split(' ').some((w) => w === k || (k.length > 3 && w.startsWith(k))));
-export const kategoriTahmin = (ad) => { const a = sade(ad); return iceriyor(a, TEMIZLIK) ? 'temizlik' : iceriyor(a, DIGER) ? 'diger' : 'gida'; };
+// Kısa ipuçları yalnızca ekiyle tanınır: "kum" kumu ve kumları yakalar, kumpir ve kumkuat'ı yakalamaz. Uzunlar kelime başında aranır.
+const EK = '(l[ae]r)?(s?[ıiuü])?';
+const kalip = (liste) => new RegExp(liste.map((k) => `(^| )${k}${k.includes(' ') ? '' : k.length < 5 ? `${EK}(?= |$)` : ''}`).join('|'));
+const KURALLAR = [['gida', kalip(YIYECEK)], ['diger', kalip(DIGER)], ['temizlik', kalip(TEMIZLIK)]];
+export const kategoriTahmin = (ad) => KURALLAR.find(([, k]) => k.test(sade(ad)))?.[0] ?? 'gida';
 
 const KISALTMA = { kilo: 'kg', kg: 'kg', gram: 'gr', gr: 'gr', g: 'gr', lt: 'litre', l: 'litre', litre: 'litre', ml: 'ml', adet: 'adet', tane: 'adet', paket: 'paket', demet: 'demet', dilim: 'dilim', diş: 'diş' };
 /** "2 litre süt", "süt 2 lt", "yarım kilo peynir", "500gr un" */

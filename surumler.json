@@ -1,5 +1,13 @@
 [
   {
+    "surum": "1.2.1",
+    "tarih": "2026-12-24",
+    "notlar": [
+      "Kolonya, kedi kumu ve duş jeli gibi ürünler artık gıdaya düşmüyor",
+      "Kategorisini değiştirdiğin ürün, yeniden eklenince aynı kategoriye gidiyor"
+    ]
+  },
+  {
     "surum": "1.2.0",
     "tarih": "2026-12-24",
     "notlar": [

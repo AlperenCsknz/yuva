@@ -37,6 +37,9 @@ export function HizliEkle({ tablo, etiket, ornek }) {
     e.preventDefault();
     if (!m.trim()) return;
     const u = ayristir(m.slice(0, 80));
+    // Kategoriyi biri elle düzelttiyse tahmin yerine o geçerlidir.
+    const eski = [...stok, ...alisveris].find((x) => sade(x.name) === sade(u.name));
+    if (eski) u.category = eski.category;
     const listede = (tablo === 'shopping_items' ? alisveris.filter((x) => !x.bought) : stok).some((x) => sade(x.name) === sade(u.name));
     if (listede) { bildir({ baslik: `${u.name} zaten ${tablo === 'shopping_items' ? 'listede' : 'envanterde'}, miktarını oradan değiştir` }); return; }
     setM('');

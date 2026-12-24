@@ -60,3 +60,12 @@ test('öneri: az eksikli önde, porsiyon, süre ve hariç tutma', () => {
   assert.equal(oner(T, stok, { ogun: 'kahvalti', haric: ['sucuk', 'süt', 'yumurta'] }).length, 0);
   assert.equal(oner(T, stok, { ogun: 'aksam' }).length, 0);
 });
+
+test('kategori tahmini', () => {
+  const beklenen = {
+    diger: ['Kolonya', 'Kedi kumu', 'Duş jeli', 'Kum', 'Kedi maması', 'Saç kremi', 'El kremi', 'Diş macunu', 'Şampuan', 'Pil', 'Kalem piller', 'Ampul', 'Hijyenik ped', 'Bebek bezi', 'Kulak çubuğu', 'Islak saç jölesi', 'Yara bandı', 'Peçete', 'Tıraş köpüğü', 'Bebek şampuanı'],
+    temizlik: ['Çöp poşeti', 'Bulaşık süngeri', 'Çamaşır suyu', 'Islak mendil', 'Kâğıt havlu', 'Tuvalet kâğıdı', 'Tuz ruhu', 'Mikrofiber bez', 'Toz bezi', 'Bulaşık makinesi tuzu', 'Sabun', 'Yüzey temizleyici', 'Alüminyum folyo', 'Oda spreyi', 'Çamaşır yumuşatıcısı'],
+    gida: ['Krema', 'Krem peynir', 'Kedi dili bisküvi', 'Pilavlık pirinç', 'Kumpir', 'Mumbar', 'Tablet çikolata', 'Jelibon', 'Karabiber', 'Bezelye', 'Damacana su', 'Kabartma tozu', 'Nohut konserve', 'Kuşbaşı et', 'Pide', 'Toz şeker', 'Limon', 'Poşet çay', 'Sirke', 'Karbonat', 'Türk kahvesi', 'Peynir', 'Patlıcan', 'Kuru maya', 'Salça', 'Yağ', 'Lahana', 'Pekmez', 'Rulo pasta', 'Mercimek'],
+  };
+  for (const [k, l] of Object.entries(beklenen)) for (const ad of l) assert.equal(kategoriTahmin(ad), k, ad);
+});
